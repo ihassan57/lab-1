@@ -1,4 +1,4 @@
-name: CI and Vercel Deploy
+name: CI/CD Pipeline with JMeter and Vercel
 
 on:
   push:
@@ -6,24 +6,50 @@ on:
       - main
 
 jobs:
-  deploy:
+  test-and-deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - run: npm i -g vercel
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
 
-      - run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Install Apache JMeter
+        run: |
+          curl -sSL https://dlcdn.apache.org//jmeter/binaries/apache-jmeter-5.6.3.tgz -o jmeter.tgz
+          tar -xzf jmeter.tgz
+          sudo mv apache-jmeter-5.6.3 /opt/jmeter
+          sudo ln -s /opt/jmeter/bin/jmeter /usr/local/bin/jmeter
+
+      - name: Run 10,000 JMeter Test
+        env:
+          JMETER_USERS: ${{ secrets.JMETER_USERS }}
+          VERCEL_PASSWORD: ${{ secrets.VERCEL_PASSWORD }}
+        run: |
+          echo "Running JMeter test with ${JMETER_USERS} users..."
+          jmeter -n -t load-test-10k.jmx -Jusers=${JMETER_USERS} -l results.jtl
+          echo "Total samples executed: $(($(wc -l < results.jtl) - 1))"
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel Environment
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
 
-      - run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Build for Production
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
 
-      - run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Deploy to Vercel
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
