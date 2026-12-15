@@ -1,44 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
   <hashTree>
-    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="10K Load Test Plan" enabled="true">
-      <stringProp name="TestPlan.comments">10,000 virtual users test</stringProp>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="10K Test Plan" enabled="true">
       <boolProp name="TestPlan.functional_mode">false</boolProp>
       <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
-      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments">
-        <collectionProp name="Arguments.arguments">
-          <elementProp name="TARGET_URL" elementType="Argument">
-            <stringProp name="Argument.name">TARGET_URL</stringProp>
-            <stringProp name="Argument.value">${__P(targetUrl,https://example.com)}</stringProp>
-          </elementProp>
-          <elementProp name="USERS_COUNT" elementType="Argument">
-            <stringProp name="Argument.name">USERS_COUNT</stringProp>
-            <stringProp name="Argument.value">${__P(users,10000)}</stringProp>
-          </elementProp>
-        </collectionProp>
-      </elementProp>
     </TestPlan>
     <hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="10000 Users Group" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="10000 Users" enabled="true">
         <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
         <elementProp name="ThreadGroup.main_controller" elementType="LoopController">
           <boolProp name="LoopController.continue_forever">false</boolProp>
           <stringProp name="LoopController.loops">1</stringProp>
         </elementProp>
         <stringProp name="ThreadGroup.num_threads">${__P(users,10000)}</stringProp>
-        <stringProp name="ThreadGroup.ramp_time">10</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">30</stringProp>
         <boolProp name="ThreadGroup.scheduler">false</boolProp>
       </ThreadGroup>
       <hashTree>
-        <DummySampler guiclass="DummySamplerGui" testclass="DummySampler" testname="10K Request Check" enabled="true">
-          <boolProp name="WAITING">false</boolProp>
-          <boolProp name="SDATA">true</boolProp>
-          <boolProp name="MDATA">true</boolProp>
-          <stringProp name="RESPONSE_DATA">OK - 10K test passed</stringProp>
-          <stringProp name="RESPONSE_CODE">200</stringProp>
-          <stringProp name="RESPONSE_MESSAGE">OK</stringProp>
-          <stringProp name="REQUEST_DATA">GET ${__P(targetUrl,https://example.com)}</stringProp>
-        </DummySampler>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET Example" enabled="true">
+          <stringProp name="HTTPSampler.domain">example.com</stringProp>
+          <stringProp name="HTTPSampler.protocol">https</stringProp>
+          <stringProp name="HTTPSampler.path">/</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+        </HTTPSamplerProxy>
         <hashTree/>
       </hashTree>
     </hashTree>
